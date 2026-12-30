@@ -130,6 +130,19 @@ class ProofLoopCliTests(unittest.TestCase):
         self.assertIn("| AC1 | PASS |", report.stdout)
         self.assertIn("raw/check-nav-labels.txt", report.stdout)
 
+    def test_report_preserves_multiline_notes_and_pipes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = Path(tmp) / "report-task"
+            task.mkdir()
+            (task / "verdict.json").write_text(json.dumps({
+                "task_id": "report-task",
+                "overall": "PASS",
+                "criteria": [{"id": "AC1", "status": "PASS", "note": "one | two\nthree"}],
+            }), encoding="utf-8")
+            result = run(ROOT / "bin" / "proof-loop", "report", task)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn(r"| AC1 | PASS | one \| two<br>three |", result.stdout)
+
     def test_install_guides_dry_run_does_not_mutate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

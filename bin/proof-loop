@@ -161,7 +161,9 @@ def cmd_report(args: argparse.Namespace) -> int:
     print("| AC | Status | Note |")
     print("|---|---|---|")
     for item in verdict.get("criteria", []):
-        print(f"| {item.get('id', '')} | {item.get('status', '')} | {str(item.get('note', '')).replace('|', '/')} |")
+        note = str(item.get("note", "")).replace("\\", "\\\\").replace("|", r"\|")
+        note = "<br>".join(note.splitlines())
+        print(f"| {item.get('id', '')} | {item.get('status', '')} | {note} |")
     print()
     print("## Evidence Summary")
     print()
